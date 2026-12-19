@@ -14,6 +14,7 @@ from datetime import date
 from aiogram import Bot
 
 from car_inspector.bot import create_dispatcher
+from car_inspector.bot.texts import action_label
 from car_inspector.clock import Clock, ClockError, FixedClock, build_clock, validate_clock_args
 from car_inspector.config import Config, ConfigError, load_config
 from car_inspector.models import Operation, OperationState, State
@@ -144,13 +145,16 @@ def _print_selfcheck(operations: Sequence[Operation], state: State, today: date)
         due = due_date(operation, operation_state.last_done)
         lead = lead_date(operation, operation_state.last_done)
         if operation.is_reference:
-            print(f"{operation.id}: {operation.title} — справочно, без напоминаний")
+            print(
+                f"{operation.id}: {action_label(operation)} — {operation.title} — "
+                "справочно, без напоминаний"
+            )
         elif due is None or lead is None:
-            print(f"{operation.id}: {operation.title} — дата не задана")
+            print(f"{operation.id}: {action_label(operation)} — {operation.title} — дата не задана")
         else:
             left = (due - today).days
             print(
-                f"{operation.id}: {operation.title} — последнее "
+                f"{operation.id}: {action_label(operation)} — {operation.title} — последнее "
                 f"{_format_date(operation_state.last_done)}; срок {_format_date(due)}; "
                 f"напоминание с {_format_date(lead)}; осталось {left} дн."
             )

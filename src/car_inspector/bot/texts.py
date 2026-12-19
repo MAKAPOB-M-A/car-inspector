@@ -11,6 +11,9 @@ from car_inspector.reminders import due_date
 DATE_FORMAT = "%d.%m.%Y"
 MAX_MESSAGE_CHARS = 4000
 
+ACTION_INSPECT = "Проверить"
+ACTION_REPLACE = "Заменить"
+
 ACCESS_DENIED = "Доступ запрещён."
 
 GROUP_TITLES: dict[str, str] = {
@@ -37,9 +40,9 @@ SEED_HINT = (
 STATUS_HEADER = "Статус на {date}"
 REFERENCES_TITLE = "Справочно, без напоминаний"
 NO_DATE = "дата не задана"
-STATUS_ITEM = "• {title} — {due}, {left}"
-STATUS_ITEM_NO_DATE = "• {title} — {missing}"
-STATUS_REFERENCE_ITEM = "• {title}"
+STATUS_ITEM = "• {action}: {title} — {due}, {left}"
+STATUS_ITEM_NO_DATE = "• {action}: {title} — {missing}"
+STATUS_REFERENCE_ITEM = "• {action}: {title}"
 
 PROBEG_CURRENT = "Пробег: {value}."
 PROBEG_SAVED = "Пробег сохранён: {value}."
@@ -58,7 +61,7 @@ CHECK_UNAVAILABLE = "Планировщик ещё не подключён."
 HEARTBEAT_TEXT = "Бот работает."
 HEARTBEAT_GAP_TEXT = "Бот работает после простоя. Последнее подтверждение: {last}."
 
-REMINDER_TEXT = "Напоминание: {title}\nСрок: {due} — {left}"
+REMINDER_TEXT = "Напоминание: {title}\nДействие: {action}\nСрок: {due} — {left}"
 
 DONE_OK = "Отмечено."
 DONE_ALREADY = "Уже отмечено сегодня."
@@ -79,6 +82,10 @@ CHECKS_OFF = "выключены"
 
 def format_date(value: date) -> str:
     return value.strftime(DATE_FORMAT)
+
+
+def action_label(operation: Operation) -> str:
+    return ACTION_INSPECT if operation.kind == "inspect" else ACTION_REPLACE
 
 
 def days_left_text(days_left: int) -> str:
@@ -106,6 +113,7 @@ def checks_effect_text(enabled: bool) -> str:
 def reminder_text(operation: Operation, due: date, days_left: int) -> str:
     return REMINDER_TEXT.format(
         title=operation.title,
+        action=action_label(operation),
         due=format_date(due),
         left=days_left_text(days_left),
     )
@@ -115,8 +123,13 @@ def _operation_line(operation: Operation, state: State, today: date) -> str:
     operation_state = state.operations.get(operation.id, OperationState())
     due = due_date(operation, operation_state.last_done)
     if due is None:
-        return STATUS_ITEM_NO_DATE.format(title=operation.title, missing=NO_DATE)
+        return STATUS_ITEM_NO_DATE.format(
+            action=action_label(operation),
+            title=operation.title,
+            missing=NO_DATE,
+        )
     return STATUS_ITEM.format(
+        action=action_label(operation),
         title=operation.title,
         due=format_date(due),
         left=days_left_text((due - today).days),
@@ -160,7 +173,11 @@ def status_messages(operations: Sequence[Operation], state: State, today: date) 
         blocks.append("\n".join(lines))
     if references:
         lines = [REFERENCES_TITLE] + [
-            STATUS_REFERENCE_ITEM.format(title=operation.title) for operation in references
+            STATUS_REFERENCE_ITEM.format(
+                action=action_label(operation),
+                title=operation.title,
+            )
+            for operation in references
         ]
         blocks.append("\n".join(lines))
     return _pack_blocks(STATUS_HEADER.format(date=format_date(today)), blocks)
