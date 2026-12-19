@@ -1,0 +1,64 @@
+schema: spec-driven
+
+# Project context (recommended)
+# This is injected into every artifact generation — proposals, designs, and tasks
+# will all be grounded in your actual stack and conventions.
+# Fill this in when setting up the project for much better AI-generated artifacts.
+#
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js, Prisma
+#     We use conventional commits and trunk-based development
+#     Domain: e-commerce platform with multi-tenant architecture
+#     Key conventions: All API routes under /api/v1, Zod for validation,
+#     TanStack Query for data fetching, next-intl for i18n
+
+context: |
+  Tech stack: Python 3.13, интеграция с Telegram (Telegram Bot API, aiogram 3.x, long polling).
+  Проект пока пуст: src/ и tests/ появятся с первым кодом.
+  Инструменты: uv, pytest + pytest-asyncio, ruff, mypy. Все пользовательские строки на русском.
+  Токен бота — только из переменной окружения TELEGRAM_BOT_TOKEN.
+  Git-репозиторий пока не инициализирован.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+#       - Each task must have clear acceptance criteria
+
+# Per-task models (optional, opt-in)
+# Which model each Coograph agent runs on. `unset` means Coograph asks once, on
+# the next ticket, and never again whatever you answer. `off` means every agent
+# inherits your session model and nothing is suggested. `preset` applies the map
+# below. `per-task` suggests a map for each ticket before using it.
+#   /coograph-suggest-multi-models   propose or change a mapping
+#   /coograph-disable-multi-models   turn it off for good
+#
+# `catalog` is yours. It binds each alias `preset` uses to the model id your
+# tool actually loads, plus rough per-million-token rates so a suggestion can
+# state a cost delta. Coograph ships none: the ids below are an example for
+# Anthropic models, not a default. Every supported tool wants a different id
+# form -- Cursor `composer-2`, OpenCode `provider/model-id`, Copilot only its
+# own vendor -- so the catalog is the project's to declare and to keep correct.
+# With no catalog, nothing changes: the built-in Anthropic aliases still work
+# on Claude Code exactly as before.
+models:
+  mode: unset          # unset | off | preset | per-task
+  # catalog:           # yours to declare: alias -> model id + rough rates
+  #   cheap:   { id: claude-haiku-4-5, in: 1,  out: 5  }
+  #   mid:     { id: claude-sonnet-5,  in: 2,  out: 10 }
+  #   capable: { id: claude-opus-5,    in: 5,  out: 25 }
+  #   top:     { id: claude-fable-5-1, in: 10, out: 50 }
+  # preset:            # role -> catalog alias
+  #   explore: cheap
+  #   search: cheap
+  #   verifier: mid
+  #   reviewer: capable
+  #   debugger: capable
+  #   planner: capable
+  #   retro: capable

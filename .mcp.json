@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "code-graph": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "-p",
+        ">=3.10",
+        "--with-requirements",
+        ".github/code-graph/requirements.txt",
+        ".github/code-graph/server.py"
+      ]
+    }
+  }
+}

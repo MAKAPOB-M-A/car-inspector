@@ -1,0 +1,266 @@
+[
+  {
+    "id": "valve_clearance",
+    "title": "Клапанный зазор (1AZ-FE, 2AZ-FE)",
+    "group": "engine",
+    "kind": "inspect",
+    "interval_months": 96,
+    "source_row": 1
+  },
+  {
+    "id": "drive_belts",
+    "title": "Приводные ремни (бензиновый)",
+    "group": "engine",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 2
+  },
+  {
+    "id": "engine_oil",
+    "title": "Моторное масло (бензиновый)",
+    "group": "engine",
+    "kind": "replace",
+    "interval_months": 12,
+    "source_row": 3
+  },
+  {
+    "id": "oil_filter",
+    "title": "Масляный фильтр двигателя (бензиновый)",
+    "group": "engine",
+    "kind": "replace",
+    "interval_months": 12,
+    "source_row": 4
+  },
+  {
+    "id": "cooling_system",
+    "title": "Система охлаждения и обогрева (см. прим. 3 и 4)",
+    "group": "engine",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 5
+  },
+  {
+    "id": "coolant",
+    "title": "Охлаждающая жидкость двигателя (см. прим. 5–7)",
+    "group": "engine",
+    "kind": "inspect",
+    "interval_months": null,
+    "source_row": 6
+  },
+  {
+    "id": "exhaust_pipes",
+    "title": "Выхлопные трубы и крепления",
+    "group": "engine",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 7
+  },
+  {
+    "id": "spark_plugs",
+    "title": "Свечи зажигания (бензиновый) — замена через 100 000 км",
+    "group": "ignition",
+    "kind": "replace",
+    "interval_months": null,
+    "source_row": 8
+  },
+  {
+    "id": "battery",
+    "title": "Аккумуляторная батарея",
+    "group": "ignition",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 9
+  },
+  {
+    "id": "fuel_filter",
+    "title": "Топливный фильтр (включая фильтр в баке)",
+    "group": "fuel",
+    "kind": "replace",
+    "interval_months": 96,
+    "source_row": 10
+  },
+  {
+    "id": "injector_cleaner",
+    "title": "Система впрыска топлива — очиститель инжектора каждые 10 000 км",
+    "group": "fuel",
+    "kind": "inspect",
+    "interval_months": null,
+    "source_row": 11
+  },
+  {
+    "id": "air_filter_inspect",
+    "title": "Воздушный фильтр (проверка)",
+    "group": "fuel",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 13
+  },
+  {
+    "id": "air_filter_replace",
+    "title": "Воздушный фильтр (замена)",
+    "group": "fuel",
+    "kind": "replace",
+    "interval_months": 48,
+    "source_row": 13
+  },
+  {
+    "id": "fuel_evap_system",
+    "title": "Пробка заливной горловины топливного бака, топливопровод, клапан системы выпуска паров топлива и соединения (см. прим. 10)",
+    "group": "fuel",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 15
+  },
+  {
+    "id": "charcoal_filter",
+    "title": "Угольный фильтр (бензиновый)",
+    "group": "fuel",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 17
+  },
+  {
+    "id": "brake_pedal",
+    "title": "Педаль тормоза и стояночный тормоз",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 6,
+    "source_row": 18
+  },
+  {
+    "id": "brake_linings",
+    "title": "Тормозные накладки и барабаны (включая стояночный тормоз)",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 19
+  },
+  {
+    "id": "brake_pads",
+    "title": "Тормозные колодки и диски",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 6,
+    "source_row": 20
+  },
+  {
+    "id": "brake_fluid_inspect",
+    "title": "Тормозная жидкость (проверка)",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 6,
+    "source_row": 21
+  },
+  {
+    "id": "brake_fluid_replace",
+    "title": "Тормозная жидкость (замена)",
+    "group": "chassis",
+    "kind": "replace",
+    "interval_months": 24,
+    "source_row": 21
+  },
+  {
+    "id": "brake_lines",
+    "title": "Трубопроводы и шланги тормозной системы",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 23
+  },
+  {
+    "id": "steering",
+    "title": "Рулевое управление, привод рулевого механизма",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 25
+  },
+  {
+    "id": "driveshaft_bearings",
+    "title": "Подшипники карданного вала",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 26
+  },
+  {
+    "id": "ball_joints",
+    "title": "Шаровые шарниры и пылезащитные чехлы",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 27
+  },
+  {
+    "id": "atf",
+    "title": "Жидкость для АКПП",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 24,
+    "source_row": 30
+  },
+  {
+    "id": "diff_oil_inspect",
+    "title": "Масло заднего дифференциала (проверка)",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 32
+  },
+  {
+    "id": "diff_oil_replace",
+    "title": "Масло заднего дифференциала (замена)",
+    "group": "chassis",
+    "kind": "replace",
+    "interval_months": 48,
+    "source_row": 32
+  },
+  {
+    "id": "suspension",
+    "title": "Передняя и задняя подвески",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": 33
+  },
+  {
+    "id": "tires",
+    "title": "Шины и давление в шинах",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 6,
+    "source_row": 34
+  },
+  {
+    "id": "lights_and_wipers",
+    "title": "Осветительные приборы, звуковые сигналы, стеклоочиститель и стеклоомыватель",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 6,
+    "source_row": 35
+  },
+  {
+    "id": "cabin_filter_standard",
+    "title": "Воздушный фильтр кондиционера — стандартный",
+    "group": "chassis",
+    "kind": "replace",
+    "interval_months": null,
+    "source_row": 36
+  },
+  {
+    "id": "cabin_filter_anti_dust",
+    "title": "Воздушный фильтр кондиционера — противопылевой",
+    "group": "chassis",
+    "kind": "replace",
+    "interval_months": null,
+    "source_row": 36
+  },
+  {
+    "id": "refrigerant",
+    "title": "Уровень хладагента системы кондиционирования",
+    "group": "chassis",
+    "kind": "inspect",
+    "interval_months": 12,
+    "source_row": null
+  }
+]
