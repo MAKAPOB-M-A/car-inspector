@@ -12,6 +12,9 @@
 - Проект синхронизируется в `/opt/car-inspector` через `rsync -a --delete` с исключениями: `.env`, `data/state.json`, `.venv`, `.git`, `__pycache__`, `*.py[cod]`, `.code-graph`, `.coograph`, `.mypy_cache`, `.ruff_cache`, dev-only каталоги.
 - Исключённые файлы переживают любой редеплой; `--delete-excluded` не используется.
 - Если `.env` отсутствует, скрипт создаёт его из `.env.example` с правами `600`, владельцем `carinspector`, сообщает, какие переменные заполнить, и завершается с ошибкой.
+- `--token <TOKEN>` и `--chat-id <ID>` (в формах с пробелом и через `=`) записывают значения в `.env`, не выводя их в stdout и stderr.
+- Некорректный формат токена (`<цифры>:<строка>`) или chat id (целое, возможно отрицательное) — ошибка с кодом 1 и сообщением без самого значения.
+- `--help` печатает справку и завершается с кодом 0, не требуя root.
 - Существующий `.env` всегда получает владельца `carinspector` и права `600`.
 - `.venv` создаётся интерпретатором `python3.13` от имени `carinspector`; венв, созданный другим минорным Python, пересоздаётся.
 - Зависимости ставятся командой `pip install -e` без `[dev]`, чтобы `PROJECT_ROOT` указывал на `/opt/car-inspector`.
@@ -30,6 +33,21 @@
 - Given: Ubuntu без `python3.13`, без пользователя `carinspector`, проект скопирован в `/root/car-inspector`.
 - When: `sudo bash deploy/install.sh`, затем заполнен `.env` и скрипт запущен снова.
 - Then: Python 3.13 установлен из deadsnakes, пользователь создан, проект в `/opt/car-inspector`, `.venv` собран, `selfcheck` прошёл, служба `active (running)`, `systemctl is-enabled car-inspector` возвращает `enabled`.
+
+### Scenario: установка одной командой
+- Given: на ВМ нет `/opt/car-inspector` и `.env`.
+- When: `sudo bash deploy/install.sh --token 123456:AAA --chat-id 42`.
+- Then: `/opt/car-inspector/.env` содержит оба значения и имеет права `600`; установка доходит до `active`; значения не встречаются ни в выводе скрипта, ни в журнале.
+
+### Scenario: некорректный токен в аргументах
+- Given: `--token abc`.
+- When: скрипт разбирает аргументы.
+- Then: код 1, сообщение говорит об ожидаемом формате и не воспроизводит `abc`.
+
+### Scenario: справка без root
+- Given: обычный пользователь.
+- When: `bash deploy/install.sh --help`.
+- Then: печатается справка, код 0, apt и systemd не вызываются.
 
 ### Scenario: отсутствует `.env`
 - Given: первый запуск, `.env` в источнике исключён или отсутствует.

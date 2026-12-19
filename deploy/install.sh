@@ -26,6 +26,64 @@ fail() {
   exit 1
 }
 
+usage() {
+  cat <<'EOF'
+Установка и обновление car-inspector на Ubuntu.
+
+Использование:
+  sudo bash deploy/install.sh [--token <TOKEN>] [--chat-id <ID>]
+
+  --token <TOKEN>   TELEGRAM_BOT_TOKEN от @BotFather
+  --chat-id <ID>    OWNER_CHAT_ID владельца
+  -h, --help        эта справка
+
+Значения записываются в /opt/car-inspector/.env с правами 600 и не выводятся
+на экран. Без флагов скрипт создаёт .env из .env.example и останавливается.
+Токен, переданный аргументом, остаётся в истории shell и виден в ps, пока идёт
+установка: после установки удалите строку из истории.
+EOF
+}
+
+TOKEN_ARG=""
+CHAT_ID_ARG=""
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --token=*)
+      TOKEN_ARG="${1#--token=}"
+      shift
+      ;;
+    --token)
+      [ "$#" -ge 2 ] || fail "--token требует значение"
+      TOKEN_ARG="$2"
+      shift 2
+      ;;
+    --chat-id=*)
+      CHAT_ID_ARG="${1#--chat-id=}"
+      shift
+      ;;
+    --chat-id|--owner-chat-id)
+      [ "$#" -ge 2 ] || fail "$1 требует значение"
+      CHAT_ID_ARG="$2"
+      shift 2
+      ;;
+    *)
+      fail "неизвестный аргумент: $1 (см. --help)"
+      ;;
+  esac
+done
+
+if [ -n "$TOKEN_ARG" ] && ! [[ "$TOKEN_ARG" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]]; then
+  fail "значение --token не похоже на токен BotFather (ожидается <цифры>:<строка>)"
+fi
+if [ -n "$CHAT_ID_ARG" ] && ! [[ "$CHAT_ID_ARG" =~ ^-?[0-9]+$ ]]; then
+  fail "значение --chat-id должно быть целым числом"
+fi
+
 on_exit() {
   local code=$?
   if [ "$code" -ne 0 ]; then
@@ -40,10 +98,20 @@ on_exit() {
     fi
   fi
 }
-trap on_exit EXIT
 
 apt_update() { apt-get update -o DPkg::Lock::Timeout=120; }
 apt_install() { apt-get install -y -o DPkg::Lock::Timeout=120 "$@"; }
+
+set_env_value() {
+  local key="$1" value="$2" file="$3" tmp="${3}.new"
+  awk -v key="$key" -v value="$value" '
+    BEGIN { found = 0 }
+    index($0, key "=") == 1 { print key "=" value; found = 1; next }
+    { print }
+    END { if (!found) print key "=" value }
+  ' "$file" > "$tmp"
+  mv "$tmp" "$file"
+}
 
 check_telegram_token() {
   runuser -u "$SERVICE_USER" -- env HOME="$INSTALL_DIR" \
@@ -83,6 +151,8 @@ PY
 [ -f "$PROJECT_DIR/.env.example" ] || fail "$PROJECT_DIR/.env.example не найден: запускайте скрипт из каталога проекта."
 [ -f "$PROJECT_DIR/deploy/${SERVICE_NAME}.service" ] \
   || fail "не найден deploy/${SERVICE_NAME}.service рядом со скриптом."
+
+trap on_exit EXIT
 
 export DEBIAN_FRONTEND=noninteractive
 
@@ -151,14 +221,29 @@ chown -R "$SERVICE_USER:$SERVICE_GROUP" "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR/data"
 chown "$SERVICE_USER:$SERVICE_GROUP" "$INSTALL_DIR/data"
 
-if [ ! -f "$INSTALL_DIR/.env" ]; then
-  cp "$INSTALL_DIR/.env.example" "$INSTALL_DIR/.env"
-  chown "$SERVICE_USER:$SERVICE_GROUP" "$INSTALL_DIR/.env"
-  chmod 600 "$INSTALL_DIR/.env"
-  fail "создан $INSTALL_DIR/.env из .env.example: заполните TELEGRAM_BOT_TOKEN и OWNER_CHAT_ID и запустите скрипт снова."
+ENV_FILE="$INSTALL_DIR/.env"
+ENV_CREATED=0
+if [ ! -f "$ENV_FILE" ]; then
+  cp "$INSTALL_DIR/.env.example" "$ENV_FILE"
+  ENV_CREATED=1
 fi
-chown "$SERVICE_USER:$SERVICE_GROUP" "$INSTALL_DIR/.env"
-chmod 600 "$INSTALL_DIR/.env"
+if [ -n "$TOKEN_ARG" ]; then
+  set_env_value "TELEGRAM_BOT_TOKEN" "$TOKEN_ARG" "$ENV_FILE"
+fi
+if [ -n "$CHAT_ID_ARG" ]; then
+  set_env_value "OWNER_CHAT_ID" "$CHAT_ID_ARG" "$ENV_FILE"
+fi
+chown "$SERVICE_USER:$SERVICE_GROUP" "$ENV_FILE"
+chmod 600 "$ENV_FILE"
+
+missing_values=()
+grep -Eq '^TELEGRAM_BOT_TOKEN=[^[:space:]]+' "$ENV_FILE" || missing_values+=("TELEGRAM_BOT_TOKEN")
+grep -Eq '^OWNER_CHAT_ID=[^[:space:]]+' "$ENV_FILE" || missing_values+=("OWNER_CHAT_ID")
+if [ "${#missing_values[@]}" -gt 0 ]; then
+  created_hint=""
+  [ "$ENV_CREATED" -eq 1 ] && created_hint="создан $ENV_FILE из .env.example; "
+  fail "${created_hint}не заполнено: ${missing_values[*]}. Передайте --token и --chat-id или отредактируйте файл и запустите скрипт снова."
+fi
 
 VENV_PYTHON="$INSTALL_DIR/.venv/bin/python"
 if [ -x "$VENV_PYTHON" ]; then
