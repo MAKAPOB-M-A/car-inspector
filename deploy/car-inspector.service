@@ -1,0 +1,25 @@
+[Unit]
+Description=Telegram-бот напоминаний о плановом ТО автомобиля
+Documentation=file:///opt/car-inspector/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=carinspector
+Group=carinspector
+WorkingDirectory=/opt/car-inspector
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/car-inspector/.venv/bin/python -m car_inspector
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/car-inspector/data
+
+[Install]
+WantedBy=multi-user.target

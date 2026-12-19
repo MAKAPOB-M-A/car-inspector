@@ -24,3 +24,11 @@ Format (`Symptom`, `Cause`, `Fix / rule`, `paths`, `confirmed` are required;
 ```
 
 <!-- Entries below this line. -->
+
+## editable-install-required-for-paths
+- **Symptom:** на ВМ бот ищет `data/` рядом с `site-packages` и падает с `ScheduleError` или `StorageError`.
+- **Cause:** `PROJECT_ROOT = Path(__file__).resolve().parents[2]` (`src/car_inspector/config.py:15`); при обычной установке `config.py` лежит в `site-packages/car_inspector`, и `parents[2]` — не корень проекта.
+- **Fix / rule:** на ВМ ставить только `pip install -e .` — это делает `deploy/install.sh`; не заменять на `pip install .`.
+- **paths:** `deploy/**`, `src/car_inspector/config.py`
+- **commands:** `install.sh`, `pip install`
+- **confirmed:** 2026-12-19
