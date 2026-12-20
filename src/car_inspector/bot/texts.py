@@ -29,7 +29,8 @@ START_TEXT = (
     "/status — все операции и сроки\n"
     "/probeg <км> — сохранить пробег\n"
     "/checks on|off — напоминания о проверках\n"
-    "/check — внеплановая проверка"
+    "/check — внеплановая проверка\n"
+    "/dump — скачать state.json"
 )
 
 SEED_HINT = (
@@ -57,6 +58,10 @@ CHECKS_INVALID = "Используйте /checks on или /checks off."
 
 CHECK_DONE = "Внеплановая проверка завершена."
 CHECK_UNAVAILABLE = "Планировщик ещё не подключён."
+
+DUMP_FILENAME = "state.json"
+DUMP_CAPTION = "Дамп state.json на {date}."
+DUMP_ERROR = "Не удалось прочитать state.json. Подробности в логе бота."
 
 HEARTBEAT_TEXT = "Бот работает."
 HEARTBEAT_GAP_TEXT = "Бот работает после простоя. Последнее подтверждение: {last}."

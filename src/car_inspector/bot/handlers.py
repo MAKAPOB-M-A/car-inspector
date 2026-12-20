@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Awaitable, Callable, Sequence
 from datetime import date
 
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import BufferedInputFile, CallbackQuery, Message
 
 from car_inspector.bot import texts
 from car_inspector.bot.keyboards import (
@@ -18,7 +19,9 @@ from car_inspector.bot.keyboards import (
 )
 from car_inspector.models import Operation, OperationState, State
 from car_inspector.reminders import can_mark_done, mark_done
-from car_inspector.storage import StateStore
+from car_inspector.storage import StateStore, StorageError
+
+LOGGER = logging.getLogger(__name__)
 
 Now = Callable[[], date]
 CheckRunner = Callable[[], Awaitable[None]]
@@ -100,6 +103,19 @@ def build_router(
             return
         await run_check()
         await message.answer(texts.CHECK_DONE)
+
+    @router.message(Command("dump"))
+    async def dump_handler(message: Message) -> None:
+        try:
+            payload = store.snapshot()
+        except StorageError as exc:
+            LOGGER.error("event=state_dump_failed detail=%s", exc)
+            await message.answer(texts.DUMP_ERROR)
+            return
+        await message.answer_document(
+            BufferedInputFile(payload, filename=texts.DUMP_FILENAME),
+            caption=texts.DUMP_CAPTION.format(date=texts.format_date(now())),
+        )
 
     @router.callback_query(F.data.startswith(DONE_CALLBACK_PREFIX))
     async def done_handler(query: CallbackQuery) -> None:

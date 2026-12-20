@@ -43,8 +43,8 @@
     "id": "coolant",
     "title": "Охлаждающая жидкость двигателя (см. прим. 5–7)",
     "group": "engine",
-    "kind": "inspect",
-    "interval_months": null,
+    "kind": "replace",
+    "interval_months": 96,
     "source_row": 6
   },
   {
@@ -60,7 +60,7 @@
     "title": "Свечи зажигания (бензиновый) — замена через 100 000 км",
     "group": "ignition",
     "kind": "replace",
-    "interval_months": null,
+    "interval_months": 120,
     "source_row": 8
   },
   {
@@ -100,7 +100,7 @@
     "title": "Воздушный фильтр (замена)",
     "group": "fuel",
     "kind": "replace",
-    "interval_months": 48,
+    "interval_months": 12,
     "source_row": 13
   },
   {
@@ -110,14 +110,6 @@
     "kind": "inspect",
     "interval_months": 24,
     "source_row": 15
-  },
-  {
-    "id": "charcoal_filter",
-    "title": "Угольный фильтр (бензиновый)",
-    "group": "fuel",
-    "kind": "inspect",
-    "interval_months": 24,
-    "source_row": 17
   },
   {
     "id": "brake_pedal",
@@ -244,15 +236,7 @@
     "title": "Воздушный фильтр кондиционера — стандартный",
     "group": "chassis",
     "kind": "replace",
-    "interval_months": null,
-    "source_row": 36
-  },
-  {
-    "id": "cabin_filter_anti_dust",
-    "title": "Воздушный фильтр кондиционера — противопылевой",
-    "group": "chassis",
-    "kind": "replace",
-    "interval_months": null,
+    "interval_months": 12,
     "source_row": 36
   },
   {

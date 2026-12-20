@@ -196,6 +196,16 @@ class StateStore:
     def get(self) -> State:
         return load_or_init(self._path, self._schedule, self._seed)
 
+    def snapshot(self) -> bytes:
+        """Возвращает текущие байты `state.json`, создавая файл при отсутствии."""
+        self.get()
+        try:
+            return self._path.read_bytes()
+        except OSError as exc:
+            raise StorageError(
+                f"{self._path}: не удалось прочитать состояние ({exc.strerror})."
+            ) from None
+
     async def update(self, mutate: Callable[[State], State]) -> State:
         async with self._lock:
             state = load_or_init(self._path, self._schedule, self._seed)
